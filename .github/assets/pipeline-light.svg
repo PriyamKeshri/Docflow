@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="324" viewBox="0 0 1020 324" role="img" aria-labelledby="title desc">
+  <title id="title">DocFlow pipeline</title>
+  <desc id="desc">DocFlow pipeline: documents from an email inbox, a webhook, a watched folder or the nightly batch are ingested, extracted and validated, then stored in PostgreSQL, exported to Google Sheets, queued for review, and announced on Slack or email.</desc>
+  <style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}</style>
+  <text x="3" y="24" font-size="11" fill="#59636E" font-weight="700" letter-spacing="1.2">SOURCES</text>
+  <text x="823" y="24" font-size="11" fill="#59636E" font-weight="700" letter-spacing="1.2">OUTPUTS</text>
+  <path d="M185 70C204 70 204 186 223 186" fill="none" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M185 144C204 144 204 186 223 186" fill="none" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M185 218C204 218 204 186 223 186" fill="none" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M185 292C204 292 204 186 223 186" fill="none" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M223 186H247" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M749 186H777" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M777 186C798 186 798 70 813 70" fill="none" stroke="#8C959F" stroke-width="1.6"/>
+  <path d="M812 65.5L819 70L812 74.5z" fill="#8C959F"/>
+  <path d="M777 186C798 186 798 144 813 144" fill="none" stroke="#2DA44E" stroke-width="1.6"/>
+  <path d="M812 139.5L819 144L812 148.5z" fill="#2DA44E"/>
+  <path d="M777 186C798 186 798 218 813 218" fill="none" stroke="#BF8700" stroke-width="1.6"/>
+  <path d="M812 213.5L819 218L812 222.5z" fill="#BF8700"/>
+  <path d="M777 186C798 186 798 292 813 292" fill="none" stroke="#0969DA" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M812 287.5L819 292L812 296.5z" fill="#0969DA"/>
+  <rect x="233" y="40" width="532" height="282" rx="16" fill="#F6F8FA" stroke="#D1D9E0"/>
+  <text x="251" y="69" font-size="14" fill="#1F2328" font-weight="600">DocFlow pipeline</text>
+  <text x="747" y="69" font-size="12.5" fill="#59636E" text-anchor="end">FastAPI service</text>
+  <text x="251" y="304" font-size="12" fill="#59636E">Deduplicated by SHA-256 · originals kept for retries · cost and latency logged</text>
+  <rect x="249" y="108" width="152" height="156" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <rect x="265" y="124" width="40" height="40" rx="10" fill="#EEF0FF"/>
+  <g transform="translate(273 132) scale(1)" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></g>
+  <text x="385" y="140" font-size="11.5" fill="#59636E" class="mono" text-anchor="end">01</text>
+  <text x="265" y="188" font-size="15.5" fill="#1F2328" font-weight="600">Ingest</text>
+  <text x="265" y="210" font-size="12.5" fill="#59636E">Text layer from</text>
+  <text x="265" y="227" font-size="12.5" fill="#59636E">pdfplumber, OCR</text>
+  <text x="265" y="244" font-size="12.5" fill="#59636E">from Tesseract</text>
+  <path d="M414 181.5L421 186L414 190.5z" fill="#8C959F"/>
+  <path d="M401 186H415" stroke="#8C959F" stroke-width="1.6"/>
+  <rect x="423" y="108" width="152" height="156" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <rect x="439" y="124" width="40" height="40" rx="10" fill="#EEF0FF"/>
+  <g transform="translate(447 132) scale(1)" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4 1.9 6.1L18 12l-6.1 1.9L10 20l-1.9-6.1L2 12l6.1-1.9z"/><path d="M18.5 3v4M16.5 5h4"/></g>
+  <text x="559" y="140" font-size="11.5" fill="#59636E" class="mono" text-anchor="end">02</text>
+  <text x="439" y="188" font-size="15.5" fill="#1F2328" font-weight="600">Extract</text>
+  <text x="439" y="210" font-size="12.5" fill="#59636E">One LLM call,</text>
+  <text x="439" y="227" font-size="12.5" fill="#59636E">output checked</text>
+  <text x="439" y="244" font-size="12.5" fill="#59636E">by Pydantic</text>
+  <path d="M588 181.5L595 186L588 190.5z" fill="#8C959F"/>
+  <path d="M575 186H589" stroke="#8C959F" stroke-width="1.6"/>
+  <rect x="597" y="108" width="152" height="156" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <rect x="613" y="124" width="40" height="40" rx="10" fill="#EEF0FF"/>
+  <g transform="translate(621 132) scale(1)" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.3 3 7.8 7 9.5 4-1.7 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></g>
+  <text x="733" y="140" font-size="11.5" fill="#59636E" class="mono" text-anchor="end">03</text>
+  <text x="613" y="188" font-size="15.5" fill="#1F2328" font-weight="600">Validate</text>
+  <text x="613" y="210" font-size="12.5" fill="#59636E">Totals, balances,</text>
+  <text x="613" y="227" font-size="12.5" fill="#59636E">dates, required</text>
+  <text x="613" y="244" font-size="12.5" fill="#59636E">fields, confidence</text>
+  <path d="M240 181.5L247 186L240 190.5z" fill="#8C959F"/>
+  <rect x="1" y="40" width="184" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="14" y="53" width="34" height="34" rx="9" fill="#EFF2F5"/><g transform="translate(21 60) scale(0.833333)" fill="none" stroke="#59636E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></g><text x="60" y="66" font-size="14" fill="#1F2328" font-weight="600">Email inbox</text><text x="60" y="84" font-size="12.5" fill="#59636E">IMAP, via n8n</text>
+  <rect x="1" y="114" width="184" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="14" y="127" width="34" height="34" rx="9" fill="#EFF2F5"/><g transform="translate(21 134) scale(0.833333)" fill="none" stroke="#59636E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></g><text x="60" y="140" font-size="14" fill="#1F2328" font-weight="600">Webhook</text><text x="60" y="158" font-size="12.5" fill="#59636E">HTTP, via n8n</text>
+  <rect x="1" y="188" width="184" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="14" y="201" width="34" height="34" rx="9" fill="#EFF2F5"/><g transform="translate(21 208) scale(0.833333)" fill="none" stroke="#59636E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g><text x="60" y="214" font-size="14" fill="#1F2328" font-weight="600">Watched folder</text><text x="60" y="232" font-size="12" fill="#59636E" class="mono">data/inbox</text>
+  <rect x="1" y="262" width="184" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="14" y="275" width="34" height="34" rx="9" fill="#EFF2F5"/><g transform="translate(21 282) scale(0.833333)" fill="none" stroke="#59636E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/></g><text x="60" y="288" font-size="14" fill="#1F2328" font-weight="600">Nightly batch</text><text x="60" y="306" font-size="12.5" fill="#59636E">GitHub Actions</text>
+  <rect x="821" y="40" width="198" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="834" y="53" width="34" height="34" rx="9" fill="#EFF2F5"/><g transform="translate(841 60) scale(0.833333)" fill="none" stroke="#59636E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"/><path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></g><text x="880" y="66" font-size="14" fill="#1F2328" font-weight="600">PostgreSQL</text><text x="880" y="84" font-size="12.5" fill="#59636E">every document</text>
+  <rect x="821" y="114" width="198" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="834" y="127" width="34" height="34" rx="9" fill="#DAFBE1"/><g transform="translate(841 134) scale(0.833333)" fill="none" stroke="#1A7F37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></g><text x="880" y="140" font-size="14" fill="#1F2328" font-weight="600">Google Sheets</text><text x="880" y="158" font-size="12.5" fill="#59636E">accepted rows</text>
+  <rect x="821" y="188" width="198" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="834" y="201" width="34" height="34" rx="9" fill="#FFF8C5"/><g transform="translate(841 208) scale(0.833333)" fill="none" stroke="#9A6700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4H17l-2.5 4.5L17 13H5.5"/></g><text x="880" y="214" font-size="14" fill="#1F2328" font-weight="600">Review queue</text><text x="880" y="232" font-size="12.5" fill="#59636E">approve or correct</text>
+  <rect x="821" y="262" width="198" height="60" rx="12" fill="#FFFFFF" stroke="#D1D9E0"/><rect x="834" y="275" width="34" height="34" rx="9" fill="#DDF4FF"/><g transform="translate(841 282) scale(0.833333)" fill="none" stroke="#0969DA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4.5 1.8 6.2 2 6.5H4c.2-.3 2-2 2-6.5"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></g><text x="880" y="288" font-size="14" fill="#1F2328" font-weight="600">Slack · email</text><text x="880" y="306" font-size="12.5" fill="#59636E">alerts via n8n</text>
+</svg>
