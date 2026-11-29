@@ -1,4 +1,5 @@
 {
+  "id": "DocflowIntake001",
   "name": "DocFlow Intake",
   "nodes": [
     {
@@ -35,7 +36,8 @@
         0,
         220
       ],
-      "notes": "Select your IMAP credential. Only PDF, PNG, JPEG, TIFF and TXT attachments are forwarded."
+      "notes": "Disabled by default. Add an IMAP credential, then enable this node. Only PDF, PNG, JPEG, TIFF and TXT attachments are forwarded.",
+      "disabled": true
     },
     {
       "parameters": {

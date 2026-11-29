@@ -1,4 +1,5 @@
 {
+  "id": "DocflowNotify001",
   "name": "DocFlow Notify",
   "nodes": [
     {
@@ -120,7 +121,8 @@
         800,
         200
       ],
-      "notes": "Select your SMTP credential. Only events with failures are emailed."
+      "notes": "Disabled by default. Add an SMTP credential, then enable this node. Only events with failures are emailed.",
+      "disabled": true
     }
   ],
   "connections": {

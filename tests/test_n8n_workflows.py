@@ -42,6 +42,20 @@ def test_no_secrets_are_hard_coded(path: Path) -> None:
             assert header["value"].startswith("={{ $env.")
 
 
+def test_workflow_ids_are_stable_and_unique() -> None:
+    # Fixed ids make `make n8n-import` update workflows in place instead of duplicating them.
+    ids = [json.loads(p.read_text()).get("id") for p in WORKFLOWS]
+    assert all(ids) and len(set(ids)) == len(ids)
+
+
+@pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
+def test_nodes_needing_credentials_ship_disabled(path: Path) -> None:
+    # n8n refuses to publish a workflow while any enabled node lacks its credential.
+    for node in json.loads(path.read_text())["nodes"]:
+        if node["type"] in {"n8n-nodes-base.emailReadImap", "n8n-nodes-base.emailSend"}:
+            assert node.get("disabled") is True, node["name"]
+
+
 def test_webhook_paths_match_the_api_defaults() -> None:
     paths = {
         node["parameters"]["path"]

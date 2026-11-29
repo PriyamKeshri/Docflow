@@ -50,12 +50,12 @@ someone on Slack or email when a document needs a human.
 git clone https://github.com/PriyamKeshri/Docflow.git && cd Docflow
 cp .env.example .env   # add an LLM API key, DOCFLOW_API_KEY and N8N_ENCRYPTION_KEY
 make up                # API on :8000, n8n on :5678, PostgreSQL and the folder watcher
-make n8n-import        # imports the n8n workflows, inactive
+make n8n-import        # imports the n8n workflows, unpublished
 ```
 
-In n8n at http://localhost:5678, activate **DocFlow Notify** (add an SMTP credential for
-failure emails), then **DocFlow Intake** (add an IMAP credential, or remove the email trigger
-to use only the webhook). Then send it a document:
+In n8n at http://localhost:5678, create the owner account, then open **DocFlow Notify** and
+**DocFlow Intake** and click **Publish** on each. Their email nodes ship disabled; to use them,
+add an SMTP or IMAP credential and enable the node. Then send it a document:
 
 ```bash
 curl -F "file=@eval/dataset/docs/inv-02.pdf" http://localhost:5678/webhook/docflow-intake
@@ -243,7 +243,7 @@ persistent disk. Run n8n separately and set `DOCFLOW_NOTIFY_WEBHOOK_URL` to its 
 
 **Nightly batch.** [`nightly.yml`](.github/workflows/nightly.yml) calls `/v1/batch/run` at
 02:00 UTC using the `DOCFLOW_API_URL` and `DOCFLOW_API_KEY` repository secrets. If the API
-isn't reachable from the internet, activate the **DocFlow Nightly Batch** n8n workflow instead.
+isn't reachable from the internet, publish the **DocFlow Nightly Batch** n8n workflow instead.
 
 ## Development
 
