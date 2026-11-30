@@ -32,17 +32,15 @@ someone on Slack or email when a document needs a human.
 ## Highlights
 
 - **Four ways in, one pipeline.** An n8n webhook, an IMAP inbox, a watched folder and a
-  nightly batch from GitHub Actions all run the same code path.
-- **Text PDFs and scans.** pdfplumber reads the text layer. Pages without one are rasterised
-  and read with Tesseract, and OCR confidence feeds into the review decision.
+  nightly batch all run the same code path.
+- **Text PDFs and scans.** pdfplumber reads the text layer; scanned pages go through
+  Tesseract OCR.
 - **Typed extraction.** One LLM call (Claude or Gemini) classifies the document and returns
-  JSON that must match a Pydantic schema. An invalid reply is retried once with the errors.
+  JSON that must match a Pydantic schema.
 - **Checks its own work.** Totals, balances, dates and required fields are validated. Failed
   checks, low confidence or poor OCR send the document to a review queue.
-- **Safe to re-run.** Files are deduplicated by SHA-256 and kept, so the nightly batch can
-  retry failures and any document can be reprocessed.
-- **Measured.** An evaluation harness reports field-level accuracy, latency and cost per
-  document on 38 labelled documents.
+- **Safe to re-run.** Files are deduplicated by SHA-256 and kept for retries.
+- **Measured.** An eval on 38 labelled documents reports accuracy, latency and cost.
 
 ## Quick start
 
@@ -77,6 +75,7 @@ make install
 export DOCFLOW_DATABASE_URL=sqlite:///./docflow.db ANTHROPIC_API_KEY=...
 .venv/bin/docflow process eval/dataset/docs/inv-01.pdf --show-data
 .venv/bin/docflow serve   # interactive API docs at http://localhost:8000/docs
+make test && make lint    # pytest and ruff, no network access needed
 ```
 
 </details>
@@ -155,9 +154,7 @@ Anything else is classified as `other` and sent to review.
 
 A document's confidence is the lowest model confidence among its required fields, scaled
 down when OCR quality is poor. It goes to review (`needs_review`) when any error fires or its
-confidence is below the threshold (0.80 by default); otherwise it is `accepted`. Reviewers
-approve or reject it through the API, optionally with corrected fields, which are validated
-against the same schema and stored alongside the original extraction.
+confidence is below the threshold (0.80 by default); otherwise it is `accepted`.
 
 ## API
 
@@ -176,22 +173,11 @@ All `/v1` routes require an `X-API-Key` header. Interactive docs are served at `
 
 ## Configuration
 
-Settings are environment variables; [`.env.example`](.env.example) lists all of them. The
-only external key you need is `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`. `DOCFLOW_API_KEY`,
+Settings are environment variables, documented in [`.env.example`](.env.example). The only
+external key you need is `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`. `DOCFLOW_API_KEY`,
 `DOCFLOW_NOTIFY_SECRET` and `N8N_ENCRYPTION_KEY` are secrets you choose, for example with
 `openssl rand -hex 32`. Slack, SMTP, IMAP and Google Sheets credentials are only needed for
 those features.
-
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `DOCFLOW_LLM_PROVIDER` | `claude` | `claude`, `gemini` or `fake` |
-| `DOCFLOW_CLAUDE_MODEL` / `DOCFLOW_GEMINI_MODEL` | `claude-opus-5-5` / `gemini-2.5-flash` | |
-| `DOCFLOW_DATABASE_URL` | `sqlite:///./docflow.db` | `DATABASE_URL` is also accepted |
-| `DOCFLOW_API_KEY` | unset | Required header value for `/v1` routes |
-| `DOCFLOW_REVIEW_CONFIDENCE_THRESHOLD` | `0.80` | |
-| `DOCFLOW_NOTIFY_WEBHOOK_URL` | unset | The n8n notify webhook |
-| `DOCFLOW_NOTIFY_ON` | `issues` | `all`, `issues` or `none` |
-| `DOCFLOW_SHEETS_ENABLED` | `false` | Also set the spreadsheet id and a service-account key |
 
 ## Evaluation
 
@@ -204,34 +190,15 @@ make eval   # runs the labelled set against the real API and updates the results
 > No results yet. Run `make eval` with an API key to fill in this section.
 <!-- EVAL:END -->
 
-- **Field-level accuracy** is the share of labelled fields extracted correctly, including
-  fields that should be empty. A list such as line items counts only if every item matches.
-- **Latency** is ingest plus extraction time per document; **cost** comes from the token
-  counts returned by the API.
-- **Flagged when wrong** is the share of documents with at least one wrong field that were
-  sent to review; **flagged when right** is the share of fully correct documents sent there
-  anyway.
+Field-level accuracy includes fields that should be empty, and a list such as line items
+counts only if every item matches.
 
-`docflow eval` also takes `--model`, `--effort`, `--type` and `--limit`, and keeps every run
-in `eval/results/runs/` so models can be compared.
-
-### Dataset
-
-[`eval/dataset`](eval/dataset) holds 38 labelled documents: 14 invoices, 12 bank statements
-and 12 resumes in US, UK, German and Indian formats. Twelve are degraded scans that go
-through OCR, two statements span two pages, two invoices carry a wrong printed total that
-validation should catch, and one resume hides a prompt-injection line.
-
-They are generated by [`eval/generate_dataset.py`](eval/generate_dataset.py), so the labels
-are exact and contain no real personal data. To add real documents:
-
-```bash
-.venv/bin/docflow label path/to/document.pdf
-```
-
-This copies the file into the dataset and writes a draft label from the model. Correct
-every field by hand, set `"verified": true`, and use `docflow eval --verified-only` to
-score only checked labels.
+The 38 documents in [`eval/dataset`](eval/dataset) are 14 invoices, 12 bank statements and
+12 resumes in US, UK, German and Indian formats. Twelve are degraded scans, two statements
+span two pages, two invoices carry a wrong printed total that validation should catch, and
+one resume hides a prompt-injection line. They are synthetic, generated by
+[`eval/generate_dataset.py`](eval/generate_dataset.py), so the labels are exact and contain
+no real personal data.
 
 ## Deployment
 
@@ -245,46 +212,14 @@ persistent disk. Run n8n separately and set `DOCFLOW_NOTIFY_WEBHOOK_URL` to its 
 02:00 UTC using the `DOCFLOW_API_URL` and `DOCFLOW_API_KEY` repository secrets. If the API
 isn't reachable from the internet, publish the **DocFlow Nightly Batch** n8n workflow instead.
 
-## Development
+## Tech stack
 
-```bash
-make test   # pytest, no network access needed
-make lint   # ruff
-```
-
-CI runs ruff and the test suite against PostgreSQL with Tesseract installed on every push,
-then builds the Docker image. Model calls are replaced by fakes in tests.
-
-## Design notes
-
-- **OCR before the LLM.** pdfplumber and Tesseract are cheap and deterministic, the text is
-  stored for re-runs, and OCR confidence feeds the review decision.
-- **One call, typed output.** Every schema field is required but nullable, so the model
-  decides on each one. Dates and amounts are normalised by Pydantic, so an odd value
-  becomes a review issue instead of a lost document.
-- **Arithmetic over self-reported confidence.** Totals and balances catch the misread digit
-  or flipped sign that a model reports with high confidence.
-- **Idempotent intake.** Files are keyed by SHA-256, so a document arriving by both email
-  and webhook is processed once, and originals are kept for retries.
-- **Untrusted input.** Document text is delimited and the model is told to ignore
-  instructions inside it; Sheets rows are written as raw values to prevent formula
-  injection; only the last four digits of account numbers are stored.
-
-## Limitations
-
-- Tables are created on start-up; add Alembic migrations before changing the schema.
-- Extraction runs inside the request. Higher volumes need a job queue.
-- Stored originals and extracted text can contain personal data and need a retention policy.
-
-## Project layout
-
-```
-Docflow/
-├── src/docflow/          API, pipeline, ingest, extractors, schemas, validation, storage, alerts
-│   └── evaluation/       eval runner, scoring and report
-├── eval/                 dataset generator and labelled dataset
-├── n8n/workflows/        intake, notify and nightly batch workflows
-├── deploy/               production Compose overlay and Caddyfile
-├── tests/                unit and integration tests
-└── .github/workflows/    CI, nightly batch and on-demand eval
-```
+| Area | Tools |
+| --- | --- |
+| API | Python 3.11+, FastAPI, Uvicorn, Pydantic v2 |
+| Ingest and OCR | pdfplumber, Tesseract (pytesseract), Pillow |
+| Extraction | Claude or Gemini through their official SDKs, with schema-constrained JSON output |
+| Storage and export | PostgreSQL 16 (SQLite locally), SQLAlchemy 2, psycopg 3, Google Sheets (gspread) |
+| Automation | n8n (webhook and IMAP intake, Slack and email alerts, nightly schedule), GitHub Actions |
+| Deployment | Docker Compose, Caddy for HTTPS, Render |
+| Testing | pytest, ruff, GitHub Actions CI, reportlab for the synthetic eval documents |
